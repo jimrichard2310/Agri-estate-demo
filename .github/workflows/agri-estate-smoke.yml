@@ -1,0 +1,42 @@
+name: AGRI ESTATE browser smoke test
+
+on:
+  push:
+    branches: [fix/data-integrity-20261224]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index (2).html'
+      - '.github/workflows/agri-estate-smoke.yml'
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install browser test dependencies
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start static server
+        run: |
+          python3 -m http.server 4173 --directory . > /tmp/agri-estate-server.log 2>&1 &
+          echo $! > /tmp/agri-estate-server.pid
+          for i in {1..30}; do
+            curl -fsS http://127.0.0.1:4173/ >/dev/null && break
+            sleep 1
+          done
+      - name: Run AGRI ESTATE in Chromium
+        run: node .github/scripts/agri-estate-smoke.cjs
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agri-estate-browser-smoke
+          path: artifacts/
+          if-no-files-found: ignore
