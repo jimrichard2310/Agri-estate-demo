@@ -22,7 +22,7 @@ const path = require('node:path');
       ['#keu', 'Laporan keuangan'],
       ['#sdm', 'Divisi'],
       ['#ops', 'Aktivitas'],
-      ['#armada', 'Armada'],
+      ['#armada', 'Kendaraan'],
       ['#lap', 'Laporan']
     ];
     for (const [hash, expected] of routes) {
